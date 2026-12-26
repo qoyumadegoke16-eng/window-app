@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Window cut sizes</title>
+<meta name="claude:search" content="A phone calculator for a two-panel aluminium sliding window. Enter width, height and type to see every aluminium and glass cut size in millimetres.">
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--card:#fff;--ink:#132a36;--mute:#546a76;--line:#c5d1d8;--accent:#0d6b78;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1b22;--card:#182933;--ink:#e8f0f3;--mute:#9db1bb;--line:#304653;--accent:#58c4d1;--on:#08222a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1b22;--card:#182933;--ink:#e8f0f3;--mute:#9db1bb;--line:#304653;--accent:#58c4d1;--on:#08222a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:24px;margin:4px 0 16px}h2{font-size:17px;margin:22px 0 8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[hidden]{display:none!important}
+label{display:block;color:var(--mute);font-size:14px}
+input{width:100%;font:600 22px system-ui;padding:10px;margin-top:4px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px}
+button{font:600 15px system-ui;padding:12px 6px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+summary{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:17px}
+select{width:100%;font:600 18px system-ui;padding:11px;margin-top:4px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+td:nth-child(2){font-weight:700;font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+td:last-child{color:var(--mute);text-align:right;width:56px}
+p{color:var(--mute);font-size:14px}
+</style></head><body><main>
+<h1>Window cut sizes</h1>
+<div class="row">
+<label>Width (mm)<input id="w" type="number" inputmode="numeric" value="1090"></label>
+<label>Height (mm)<input id="h" type="number" inputmode="numeric" value="1150"></label>
+</div>
+<div class="row" style="margin-top:10px">
+<button id="a" aria-pressed="true">Top only</button>
+<button id="b" aria-pressed="false">Top and bottom</button>
+</div>
+<label style="margin-top:14px">Divider<select id="d"><option value="">None</option><option value="s">Single minus</option><option value="m">Double minus</option><option value="H">H</option><option value="T">T</option></select></label>
+<label id="tl" style="margin-top:10px" hidden>T vertical length (mm)<input id="t" type="number" inputmode="numeric" value="700"></label>
+<label style="margin-top:10px">How many of this window<input id="q" type="number" inputmode="numeric" value="1"></label>
+<div id="out" aria-live="polite"></div>
+<button id="add" style="width:100%;margin-top:18px">Add window to job</button>
+<div id="job"></div>
+<div id="glass"></div>
+<div id="cost" aria-live="polite"></div>
+<label style="margin-top:10px">Workmanship mode<select id="wmm"><option value="">Type the amount</option><option value="0">Range: lowest</option><option value="0.5">Range: middle</option><option value="1">Range: highest</option></select></label><label style="margin-top:14px">Workmanship (₦)<input id="wm" type="number" inputmode="numeric"></label>
+<label style="margin-top:10px">Miscellaneous mode<select id="mim"><option value="">Type the amount</option><option value="0">Range: lowest</option><option value="0.5">Range: middle</option><option value="1">Range: highest</option></select></label><label style="margin-top:10px">Other miscellaneous (₦)<input id="mi" type="number" inputmode="numeric"></label>
+<h2>Customer quotation</h2>
+<label>Customer name<input id="cu" type="text"></label>
+<textarea id="qt" readonly rows="9" aria-label="Quotation text" style="width:100%;margin-top:10px;padding:10px;font:16px/1.5 system-ui;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px"></textarea>
+<button id="cp" style="width:100%;margin-top:8px">Copy quotation</button>
+<div style="margin-top:22px"><button id="sj" style="width:100%">Save job</button><button id="nj" style="width:100%;margin-top:8px">Start a new job</button><p id="sm" aria-live="polite"></p><div id="sl"></div></div>
+<details style="margin-top:16px"><summary>Size rules (tap to change)</summary><div id="ru"></div><button id="rr" style="width:100%;margin-top:10px">Reset size rules</button></details>
+<details style="margin-top:16px"><summary>Prices (tap to change)</summary><div id="pr"></div></details>
+<details style="margin-top:16px"><summary>Backup</summary><button id="bk">Make backup text</button> <button id="rs">Restore from text</button><textarea id="bt" rows="4" style="width:100%" aria-label="Backup text"></textarea><p id="bm">Copy the text and keep it somewhere safe.</p></details>
+<div style="height:70px"></div></main>
+<button id="hb" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--on)">How it’s calculated</button>
+<dialog id="hd" style="max-width:440px;background:var(--card);color:var(--ink)"><h2>How it’s calculated</h2><div id="hx"></div><button id="hc">Close</button></dialog>
+<script>
+var bottom=false,$=function(i){return document.getElementById(i)};
+function table(title,rows){return '<h2>'+title+'</h2><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>× '+r[2]+'</td></tr>'}).join('')+'</table>'}
+var RL={lt:['Lock: height minus (top only)',27],lb:['Lock: height minus (top and bottom)',30],tp:['Top: (width minus this) ÷ 2',166],dx:['Divider: top plus',2],gw:['Glass width: top plus',15],gt:['Glass height: lock minus (top only)',80],gb:['Glass height: lock minus (top and bottom)',90],vt:['H vertical: lock minus (top only)',100],vb:['H vertical: lock minus (top and bottom)',110],hs:['H small piece: (top minus this) ÷ 2',25],gap:['Glass gap taken by each divider (10 to 15)',10],tg:['T bottom glass height: vertical plus (10 glazing rubber, 15 O1)',10]};
+var R={};for(var k in RL)R[k]=RL[k][1];
+try{var sr=JSON.parse(localStorage.getItem('rules'))||{};for(var k in sr)if(k in R)R[k]=sr[k]}catch(e){}
+function make(W,H,bot,d,v){
+ var lock=H-(bot?R.lb:R.lt),top=Math.floor((W-R.tp)/2),gh=lock-(bot?R.gb:R.gt);
+ if(!(top>0&&gh>0))return null;
+ var al=[['Track',W,2],['Double jamb',H,2],['Lock',lock,2],['Interlock',lock,2],['Top',top,bot?2:4]],dv=[],note='';
+ if(bot)al.push(['Bottom',top,2]);
+ al.push(['1132 net frame (width)',W,2],['1132 net frame (height)',H,2]);
+ if(d==='H'){var hv=lock-(bot?R.vb:R.vt),hs=Math.floor((top-R.hs)/2);if(hv>0&&hs>0)dv.push(['Horizontal small',hs,8],['Vertical',hv,2]);else note='This window is too small for an H divider.'}
+ else if(d){dv.push(['Horizontal',top+R.dx,d==='m'?4:2]);
+  if(d==='T'){if(v>0&&v<lock)dv.push(['Vertical',v,2]);else note='Enter a T vertical length shorter than '+lock+' mm.'}}
+ return {al:al,dv:dv,g:[top+R.gw,gh],note:note};
+}
+function glassTop(m,d){
+ var x={g:m.g,p:m.al.concat(m.dv),type:d?', '+$('d').selectedOptions[0].text+' divider':''},c={};
+ pcs(x).forEach(function(z){var k=z[0]+' × '+z[1];c[k]=(c[k]||0)+2});
+ return table('Glass (width × height)',Object.keys(c).map(function(k){return [split&&d?'Piece':'Panel',k,c[k]]}))+(d?'<button data-sp="1" style="width:100%;margin-top:8px" aria-pressed="'+split+'">'+(split?'Back to whole glass':'Cut in pieces')+'</button>':'<p>Choose a divider to cut the glass in pieces.</p>')}
+function calc(){
+ var W=Math.floor(+$('w').value),H=Math.floor(+$('h').value),d=$('d').value;
+ cur=null;$('tl').hidden=d!=='T';
+ var m=make(W,H,bottom,d,Math.floor(+$('t').value));
+ if(!m){$('out').innerHTML='<p>Enter a larger width and height in mm, for example 1090 and 1150.</p>';return}
+ $('out').innerHTML=table('Aluminium',m.al)+(m.dv.length?table('Dividers',m.dv):'')+(m.note?'<p>'+m.note+'</p>':'')+glassTop(m,d)+'<p>All sizes are in mm, for one 2-panel sliding window. Check the first window by hand before cutting.</p>';
+ if(!m.note)cur={g:m.g,w:W,h:H,type:(bottom?'Top and bottom':'Top only')+(d?', '+$('d').selectedOptions[0].text+' divider':''),p:m.al.concat(m.dv)};
+}
+function rebuild(x){
+ var n=x.type.match(/, (.*) divider/),v=x.p.find(function(r){return r[0]==='Vertical'});
+ var m=make(x.w,x.h,/^Top and bottom/.test(x.type),n?{'Single minus':'s','Double minus':'m','H':'H','T':'T'}[n[1]]:'',v?v[1]:0);
+ if(m&&!m.note){x.g=m.g;x.p=m.al.concat(m.dv)}
+}
+var cur=null,job=[],used={};
+var P={'Track':14000,'Double jamb':9700,'Lock':9700,'Interlock':9700,'Top':9700,'Bottom':11000,'Divider':6200,'1132 net frame':3500,'Glass sheet':90000,'Glass cutting charge':2000,'Extra on part length':200,'Rubber (4 × 4 window)':3900,'Net mesh (4 × 4 window)':2200,'Latch and key':1700,'Plastic roller, top only':250,'Iron roller, top and bottom':1300,'Screws':600,'Angle':550,'Pin and cut':550,'Transport per window':3000,'Workmanship per window, lowest':0,'Workmanship per window, highest':0,'Miscellaneous per window, lowest':0,'Miscellaneous per window, highest':0};
+try{var sv=JSON.parse(localStorage.getItem('prices'))||{};for(var k in sv)if(k in P)P[k]=sv[k]}catch(e){}
+var CP=P,lock=null,now=false,opt=0,split=false;
+try{split=localStorage.getItem('split')==='1'}catch(e){}
+function setSplit(v){split=v;opt=0;try{localStorage.setItem('split',v?'1':'')}catch(e){}}
+try{lock=JSON.parse(localStorage.getItem('lock'))}catch(e){}
+function setP(){P=lock&&!now?Object.assign({},CP,lock.p):CP;try{localStorage.setItem('lock',JSON.stringify(lock))}catch(e){}}
+setP();
+function today(){return new Date().toLocaleDateString('en-GB')}
+function pcs(x){var w=x.g[0],h=x.g[1],g=R.gap,v=x.p.find(function(r){return r[0]==='Vertical'}),a=[[w,h]];
+ if(!split)return a;
+ if(/, H divider/.test(x.type)){var q=[Math.floor((w-g)/2),Math.floor((h-2*g)/3)];a=[q,q,q,q,q,q]}
+ if(/Single minus/.test(x.type)){var m=[w,Math.floor((h-g)/2)];a=[m,m]}
+ if(/Double minus/.test(x.type)){var n=[w,Math.floor((h-2*g)/3)];a=[n,n,n]}
+ if(/, T divider/.test(x.type)&&v){var bh=v[1]+R.tg,th=h-bh-g,b=[Math.floor((w-g)/2),bh];if(th>0)a=[[w,th],b,b]}
+ return a}
+function pack(ps){var S=[];ps.forEach(function(p){var c,r;
+ S.some(function(s){return s.cols.some(function(k){var f=k.rows.find(function(z){return p.h<=z.h&&z.used+p.w<=k.w});if(f){c=k;r=f}return !!f})});
+ if(!r){S.some(function(s){c=s.cols.find(function(k){return p.w<=k.w&&k.used+p.h<=2140});return c});
+  if(!c){var s=S.find(function(s){return s.x+p.w<=3300});if(!s){s={x:0,cols:[]};S.push(s)}c={x:s.x,w:p.w,used:0,list:[],rows:[]};s.x+=p.w;s.cols.push(c)}
+  r={y:c.used,h:p.h,used:0};c.rows.push(r);c.used+=p.h}
+ c.list.push({p:p,x:r.used,y:r.y});r.used+=p.w});return S}
+function layouts(ps){var out=[],seen={};
+ [0,1,2].forEach(function(turn){[function(p){return p.w},function(p){return p.h},function(p){return p.w*p.h}].forEach(function(key){
+  var a=ps.map(function(p){var w=p.w,h=p.h;if(((turn===1&&h<w)||(turn===2&&w<h)||w>3300||h>2140)&&h<=3300&&w<=2140){var t=w;w=h;h=t}return {w:w,h:h,n:p.n}}).filter(function(p){return p.w<=3300&&p.h<=2140});
+  a.sort(function(p,q){return key(q)-key(p)||q.w-p.w});
+  var S=pack(a),L=S.reduce(function(t,s){return t+s.x},0),C=S.reduce(function(t,s){return t+s.cols.length},0),k=S.length+'/'+L;
+  if(!seen[k]){seen[k]=1;out.push({S:S,L:L,C:C})}})});
+ return out.sort(function(a,b){return a.S.length-b.S.length||a.L-b.L||a.C-b.C}).slice(0,3)}
+$('pr').innerHTML=Object.keys(P).map(function(k){return '<label style="margin-top:10px">'+k+'<input type="number" inputmode="numeric" data-k="'+k+'" value="'+P[k]+'"></label>'}).join('');
+function glass(){
+ function parts(f){var was=split,ps=[];split=f;job.forEach(function(x,i){if(!x.g)return;for(var k=0;k<2*x.q;k++)pcs(x).forEach(function(z){ps.push({w:z[0],h:z[1],n:i+1})})});split=was;return layouts(ps)}
+ var all=parts(split),can=job.some(function(x){return /, (Single minus|Double minus|H|T) divider/.test(x.type)}),cut='';
+ if(can){var one=parts(false)[0],two=parts(true)[0];if(one&&two){var c=(P['Glass sheet']+P['Glass cutting charge'])/3300,d=(one.L-two.L)*c;
+  cut='<button id="sp" style="width:100%" aria-pressed="'+split+'">'+(split?'Back to whole glass':'Cut in pieces')+'</button><p>Whole glass: <b>'+money(one.L*c)+'</b>. In pieces: <b>'+money(two.L*c)+'</b>. '+(d>=1?'Pieces save '+money(d)+'.':d<=-1?'Pieces cost '+money(-d)+' more.':'No saving for this job.')+'</p>';
+  if(split)cut+=job.map(function(x,i){return x.g?'<p>W'+(i+1)+', each panel: '+grp(pcs(x).map(function(z){return z[0]+' × '+z[1]}))+'</p>':''}).join('')}}
+ else if(job.length)cut='<p>To cut in pieces, add a window with a single minus, double minus, H or T divider.</p>';if(!all[opt])opt=0;var S=all[opt]?all[opt].S:[],L=all[opt]?all[opt].L:0;
+ var pickh=all.length>1?'<div class="row" style="grid-template-columns:repeat('+all.length+',1fr)">'+all.map(function(o,i){return '<button data-l="'+i+'" aria-pressed="'+(i===opt)+'">Option '+(i+1)+'</button>'}).join('')+'</div>':all.length?'<p><b>This is the best option.</b></p>':'';
+ function text(x,y,t){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="85" fill="var(--ink)">'+t+'</text>'}
+ $('glass').innerHTML=(S.length?'<h2>Glass cutting picture</h2>'+cut+pickh:'')+S.map(function(s,i){
+  var g='',list='',o=[];
+  function off(x,y,w,h){if(w<=0||h<=0)return;o.push(w+' × '+h);g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--line)" stroke="var(--ink)" stroke-width="5" stroke-dasharray="30 20"/>';if(w>=180&&h>=230)g+=text(x+w/2,y+h/2-90,'spare')+text(x+w/2,y+h/2+10,w)+text(x+w/2,y+h/2+110,h)}
+  s.cols.forEach(function(c,j){
+   c.list.forEach(function(q){var p=q.p,mx=c.x+q.x+p.w/2,my=q.y+p.h/2;g+='<rect x="'+(c.x+q.x)+'" y="'+q.y+'" width="'+p.w+'" height="'+p.h+'" fill="var(--card)" stroke="var(--accent)" stroke-width="10"/>'+text(mx,my-90,'W'+p.n)+text(mx,my+10,p.w)+text(mx,my+110,p.h)});
+   c.rows.forEach(function(r){off(c.x+r.used,r.y,c.w-r.used,r.h)});c.list.forEach(function(q){var r=c.rows.find(function(r){return r.y===q.y});off(c.x+q.x,q.y+q.p.h,q.p.w,r.h-q.p.h)});off(c.x,c.used,c.w,2140-c.used);
+   g+='<line x1="'+(c.x+c.w)+'" y1="0" x2="'+(c.x+c.w)+'" y2="2140" stroke="#d33" stroke-width="14"/>';
+   list+='<p><b>Strip '+(j+1)+', '+c.w+' wide:</b> '+grp(c.list.map(function(q){return q.p.w+' × '+q.p.h}))+'</p>';
+  });
+  o.sort();
+  return '<p>Sheet '+(i+1)+' (3300 × 2140): uses '+s.x+' of 3300</p><svg viewBox="0 0 3300 2140" width="100%" style="border:2px solid var(--ink)" role="img" aria-label="Glass cutting layout">'+g+'</svg>'+(o.length?'<p><b>Offcuts (width × height):</b> '+grp(o)+'</p>':'')+list;
+ }).join('')+(S.length?'<p>Cut the red lines from top to bottom first, then cut each strip across, then split any pieces that sit side by side. W1 is the first window in your job list.</p>':'');
+ return L;
+}
+function quote(total,wt){
+ var sum=wt.reduce(function(a,b){return a+b},0),T=Math.round(total/100)*100,used=0;
+ var lines=job.map(function(x,i){var v=i===job.length-1?T-used:Math.round(total*wt[i]/sum/100)*100;used+=v;return x.q+' × window '+x.w+' × '+x.h+' mm, '+x.type+': '+money(v)});
+ $('qt').value=['QUOTATION','Customer: '+$('cu').value,'Date: '+(lock&&!now?lock.d:today()),''].concat(lines,['','TOTAL: '+money(T)]).join('\n');
+}
+$('cu').oninput=costs;
+$('cp').onclick=function(){var t=$('qt');if(!t.value)return;function manual(){t.focus();t.select();$('cp').textContent='Text selected. Now tap Copy.'}try{navigator.clipboard.writeText(t.value).then(function(){$('cp').textContent='Copied'},manual)}catch(e){manual()}setTimeout(function(){$('cp').textContent='Copy quotation'},3000)};
+function grp(a){var o=[];a.forEach(function(v){var l=o[o.length-1];if(l&&l[0]===v)l[1]++;else o.push([v,1])});return o.map(function(g){return g[0]+(g[1]>1?'<sup>−'+g[1]+'</sup>':'')}).join(', ')}
+var saved=[],jid=null;
+try{saved=JSON.parse(localStorage.getItem('jobs'))||[];jid=+localStorage.getItem('jid')||null}catch(e){}
+function store(){try{localStorage.setItem('jobs',JSON.stringify(saved));localStorage.setItem('jid',jid||'');return true}catch(e){return false}}
+function list(){$('sl').innerHTML=saved.length?'<h2>Saved jobs</h2>'+saved.map(function(s,i){var n=document.createElement('span');n.textContent=s.cu||'No name';return '<p><b>'+n.innerHTML+'</b>, '+s.date+', '+s.job.length+' window type(s) <button data-o="'+i+'">Open</button> <button data-x="'+i+'">Delete</button></p>'}).join(''):''}
+function keep(){
+ if(!job.length)return false;
+ if(!jid)jid=Date.now();
+ var s={id:jid,sp:split,p:Object.assign({},P),pd:lock&&!now?lock.d:today(),wmm:$('wmm').value,mim:$('mim').value,cu:$('cu').value,wm:$('wm').value,mi:$('mi').value,job:JSON.parse(JSON.stringify(job)),date:new Date().toLocaleDateString('en-GB')},i=saved.findIndex(function(x){return x.id===jid});
+ if(i<0)saved.unshift(s);else saved[i]=s;
+ lock={p:s.p,d:s.pd};now=false;setP();var ok=store();list();return ok;
+}
+function load(s){
+ jid=s?s.id:null;job=s?JSON.parse(JSON.stringify(s.job)):[];
+ ['cu','wm','mi','wmm','mim'].forEach(function(k){$(k).value=s&&s[k]||''});
+ lock=s&&s.p?{p:s.p,d:s.pd}:null;now=false;setSplit(!!(s&&s.sp));setP();
+ stopEdit();renderJob();save();store();
+}
+$('sj').onclick=function(){$('sm').textContent=!job.length?'Add a window to the job first.':keep()?'Job saved.':'Your phone did not allow saving.'};
+$('nj').onclick=function(){if(job.length&&!keep()){$('sm').textContent='Could not save this job, so it is still open.';return}load(null);$('sm').textContent='New job started. The last one is under Saved jobs.'};
+$('sl').onclick=function(e){
+ var b=e.target,o=b.getAttribute('data-o'),x=b.getAttribute('data-x');
+ if(o!==null){var s=saved[+o];if(job.length&&!keep()){$('sm').textContent='Could not save the open job, so it is still open.';return}load(s);$('sm').textContent='Job opened.'}
+ if(x!==null){if(b.textContent!=='Tap again to delete'){b.textContent='Tap again to delete';return}if(saved[+x].id===jid)jid=null;saved.splice(+x,1);store();list()}
+};
+list();
+function rules(){$('ru').innerHTML=Object.keys(RL).map(function(k){return '<label style="margin-top:10px">'+RL[k][0]+'<input type="number" inputmode="numeric" data-r="'+k+'" value="'+R[k]+'"></label>'}).join('')}
+function applyRules(){try{localStorage.setItem('rules',JSON.stringify(R))}catch(e){}calc();renderJob()}
+rules();
+$('ru').oninput=function(e){var k=e.target.getAttribute('data-r');R[k]=e.target.value===''?RL[k][1]:+e.target.value;applyRules()};
+$('rr').onclick=function(){for(var k in RL)R[k]=RL[k][1];rules();applyRules()};
+function bc(n,c,L){var u=c.reduce(function(a,b){return a+b},0);return u>4000?P[n]:c.reduce(function(t,s){return t+Math.round((P[n]+P['Extra on part length'])/Math.ceil(L/s)/10)*10},0)}
+function money(x){return '₦'+Math.round(x).toLocaleString('en-NG')}
+function costs(){
+ if(!job.length){$('glass').innerHTML='';$('cost').innerHTML='';$('qt').value='';return}
+ var L=glass();
+ var rows=[],total=0,bad=false;
+ function add(n,v){rows.push('<tr><td>'+n+'</td><td>'+money(v)+'</td></tr>');total+=v}
+ var al=0;
+ Object.keys(used).forEach(function(n){var L=n==='Track'||n==='Double jamb'?6000:5850;used[n].forEach(function(c){al+=bc(n,c,L)})});
+ add('Aluminium',al);
+ var gl=L*(P['Glass sheet']+P['Glass cutting charge'])/3300,ac=0,tr=0,wt=[];
+ job.forEach(function(x){
+  if(!x.g)bad=true;
+  var rub=Math.round(P['Rubber (4 × 4 window)']*2*(x.w+x.h)/4800/100)*100,net=Math.round(P['Net mesh (4 × 4 window)']*x.w*x.h/1440000/100)*100;
+  var roll=/^Top and bottom/.test(x.type)?P['Iron roller, top and bottom']:P['Plastic roller, top only'];
+  ac+=x.q*(rub+net+P['Latch and key']+roll+P['Screws']+P['Angle']+P['Pin and cut']);tr+=x.q*P['Transport per window'];
+  var s=x.q*(rub+net+P['Latch and key']+roll+P['Screws']+P['Angle']+P['Pin and cut']+P['Transport per window']);
+  x.p.forEach(function(r){var n=/^1132/.test(r[0])?'1132 net frame':/^(Horizontal|Vertical)/.test(r[0])?'Divider':r[0];s+=x.q*r[1]*r[2]*P[n]/(n==='Track'||n==='Double jamb'?6000:5850)});
+  if(x.g)pcs(x).forEach(function(z){s+=2*x.q*z[0]*z[1]*(P['Glass sheet']+P['Glass cutting charge'])/7062000});
+  wt.push(s);
+ });
+ add('Glass',gl);add('Accessories',ac);add('Miscellaneous: transport',tr);
+ var nw=job.reduce(function(t,x){return t+x.q},0);
+ function amt(id,n){var f=$(id+'m').value;$(id).disabled=f!=='';if(f==='')return +$(id).value||0;var lo=P[n+' per window, lowest'],hi=P[n+' per window, highest'];return nw*(lo+(hi-lo)*f)}
+ add('Workmanship',amt('wm','Workmanship'));add('Miscellaneous: other',amt('mi','Miscellaneous'));
+ quote(total,wt);
+ var pl=lock?'<p>'+(now?'Using today’s prices.':'Using prices saved on '+lock.d+'.')+' <button id="sw">'+(now?'Use prices of '+lock.d:'Use current prices')+'</button></p>':'';
+ $('cost').innerHTML='<h2>Job cost</h2>'+pl+'<table>'+rows.join('')+'<tr><td><b>Total</b></td><td>'+money(total)+'</td></tr></table>'+(bad?'<p>Glass is missing for a window that is too big for a sheet or was saved before prices were added. Remove it and add it again.</p>':'');
+}
+$('pr').oninput=function(e){var k=e.target.getAttribute('data-k');CP[k]=+e.target.value||0;setP();try{localStorage.setItem('prices',JSON.stringify(CP))}catch(x){}renderJob()};
+$('wm').oninput=$('mi').oninput=costs;
+try{job=JSON.parse(localStorage.getItem('job'))||[]}catch(e){}
+function renderJob(){
+ try{localStorage.setItem('job',JSON.stringify(job))}catch(e){}
+ if(!job.length){used={};costs();$('job').innerHTML='<p>Add your windows to see how many aluminium lengths to buy.</p>';return}
+ var m={};used={};
+ job.forEach(function(x){x.p.forEach(function(r){var n=/^1132/.test(r[0])?'1132 net frame':/^(Horizontal|Vertical)/.test(r[0])?'Divider':r[0];m[n]=m[n]||[];for(var i=0;i<r[2]*x.q;i++)m[n].push(r[1])})});
+ job.forEach(rebuild);
+ try{localStorage.setItem('job',JSON.stringify(job))}catch(e){}
+ m={};job.forEach(function(x){x.p.forEach(function(r){var n=/^1132/.test(r[0])?'1132 net frame':/^(Horizontal|Vertical)/.test(r[0])?'Divider':r[0];m[n]=m[n]||[];for(var i=0;i<r[2]*x.q;i++)m[n].push(r[1])})});
+ var h='<h2>Windows in this job</h2>'+job.map(function(x,i){return '<p>'+x.q+' × ('+x.w+' × '+x.h+'), '+x.type+' <button data-e="'+i+'">Edit</button> <button data-i="'+i+'">Remove</button></p>'}).join('')+'<h2>Lengths to buy</h2>';
+ Object.keys(m).forEach(function(n){
+  var L=n==='Track'||n==='Double jamb'?6000:5850,bars=[],long=false;
+  m[n].sort(function(a,b){return b-a}).forEach(function(s){if(s>L-30){long=true;return}var b=bars.find(function(c){return c.left-s>=30});if(!b){b={left:L,c:[]};bars.push(b)}b.left-=s;b.c.push(s)});
+  used[n]=bars.map(function(b){return b.c});
+  var full=bars.filter(function(b){return L-b.left>4000}),part=bars.filter(function(b){return L-b.left<=4000});
+  h+='<details><summary><span style="float:right;font-size:14px;color:var(--mute)">'+money(used[n].reduce(function(t,c){return t+bc(n,c,L)},0))+'</span><b>'+n+':</b> '+[full.length?full.length+(full.length>1?' lengths':' length'):''].concat(part.map(function(b){return 'size '+(L-b.left)})).filter(Boolean).join(' + ')+'</summary>'+(long?'<p>Some pieces are longer than one length. Check the window size.</p>':'')+full.map(function(b,i){return '<p><b>Length '+(i+1)+':</b> '+grp(b.c)+' (offcut '+b.left+')</p>'}).join('')+part.map(function(b){return '<p><b>Size ('+(L-b.left)+'):</b> '+grp(b.c)+'</p>'}).join('')+'</details>';
+ });
+ $('job').innerHTML=h+'<p>Every length keeps an offcut of at least 30 mm.</p>';
+ costs();
+}
+$('add').onclick=function(){var q=Math.floor(+$('q').value);if(!cur||!(q>0&&q<=200))return;cur.q=q;if(editing===null)job.push(cur);else job[editing]=cur;stopEdit();calc();renderJob()};
+var editing=null;
+function stopEdit(){editing=null;$('add').textContent='Add window to job'}
+function edit(i){
+ var x=job[i],m=x.type.match(/, (.*) divider/),v=x.p.find(function(r){return r[0]==='Vertical'});
+ $('w').value=x.w;$('h').value=x.h;$('q').value=x.q;
+ $('d').value=m?{'Single minus':'s','Double minus':'m','H':'H','T':'T'}[m[1]]:'';
+ if($('d').value==='T'&&v)$('t').value=v[1];
+ editing=i;$('add').textContent='Save changes to window '+(i+1);
+ pick(/^Top and bottom/.test(x.type));save();scrollTo(0,0);
+}
+$('job').onclick=function(e){var i=e.target.getAttribute('data-i'),k=e.target.getAttribute('data-e');if(k!==null)edit(+k);if(i!==null){job.splice(+i,1);stopEdit();renderJob()}};
+function pick(x){bottom=x;$('a').setAttribute('aria-pressed',!x);$('b').setAttribute('aria-pressed',x);calc()}
+$('a').onclick=function(){pick(false)};$('b').onclick=function(){pick(true)};
+$('w').oninput=$('h').oninput=$('t').oninput=$('d').onchange=calc;renderJob();calc();
+
+var F=['w','h','q','d','t','wm','mi','cu','wmm','mim'];
+function save(){var f={b:bottom};F.forEach(function(i){f[i]=$(i).value});try{localStorage.setItem('form',JSON.stringify(f))}catch(e){}}
+try{var f=JSON.parse(localStorage.getItem('form'));if(f){F.forEach(function(i){if(f[i]!=null)$(i).value=f[i]});pick(!!f.b);costs()}}catch(e){}
+document.addEventListener('input',save);document.addEventListener('change',save);document.addEventListener('click',save);
+
+document.addEventListener('click',function(e){var t=e.target,l=t.getAttribute('data-l');
+ if(l!==null){opt=+l;costs()}
+ if(t.id==='sw'){now=!now;setP();renderJob()}
+ if(t.id==='sp'||t.getAttribute('data-sp')){setSplit(!split);calc();costs()}});
+$('wmm').onchange=$('mim').onchange=costs;
+$('hb').onclick=function(){$('hx').innerHTML='<p><b>Sizes</b> (mm), using your current size rules:</p>'+Object.keys(RL).map(function(k){return '<p>'+RL[k][0]+': <b>'+R[k]+'</b></p>'}).join('')+[
+'<b>Divided glass:</b> single minus = (height − gap) ÷ 2. Double minus = (height − 2 gaps) ÷ 3. H = 2 across and 3 down, with one gap across and two down. T = two bottom pieces (width − gap) ÷ 2 wide, and one top piece of height − bottom height − gap.',
+'<b>Glass cost:</b> (sheet price + cutting charge) × sheet width used ÷ 3300.',
+'<b>Aluminium:</b> over 4000 mm used in a length, pay the full length. Otherwise each size costs (length price + extra) ÷ how many fit, counting a part as one more.',
+'<b>Rubber</b> follows the window’s perimeter and <b>net</b> its area, compared with a 4 × 4 window. Other accessories and transport are per window.',
+'<b>Range:</b> number of windows × the lowest, middle or highest rate (set under Prices).'].map(function(t){return '<p>'+t+'</p>'}).join('');$('hd').showModal()};
+$('hc').onclick=function(){$('hd').close()};
+var K=['jobs','jid','job','prices','rules','form','lock','split'];
+$('bk').onclick=function(){var o={};K.forEach(function(k){o[k]=localStorage.getItem(k)});$('bt').value=JSON.stringify(o);$('bt').select()};
+$('rs').onclick=function(){try{var o=JSON.parse($('bt').value);if(!('jobs' in o))throw 0;K.forEach(function(k){if(o[k]!=null)localStorage.setItem(k,o[k])});location.reload()}catch(e){$('bm').textContent='That is not a backup text.'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script></body></html>
